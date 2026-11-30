@@ -1,4 +1,4 @@
-package tn.esprit.eureka;
+package com.awd.eureka;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
