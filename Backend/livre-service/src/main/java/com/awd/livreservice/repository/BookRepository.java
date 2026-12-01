@@ -1,0 +1,7 @@
+package com.awd.livreservice.repository;
+
+import com.awd.livreservice.entity.Book;
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+public interface BookRepository extends MongoRepository<Book, String> {
+}
