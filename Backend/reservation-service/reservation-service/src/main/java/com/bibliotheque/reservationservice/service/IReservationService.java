@@ -1,0 +1,14 @@
+package com.bibliotheque.reservationservice.service;
+
+import com.bibliotheque.reservationservice.entity.Reservation;
+
+import java.util.List;
+
+public interface IReservationService {
+
+    Reservation ajouterReservation(Reservation reservation);
+    List<Reservation> afficherAllReservations();
+    Reservation afficherReservationById(String id);
+    List<Reservation> afficherReservationsByUser(Long userId);
+    void annulerReservation(String id);
+}
