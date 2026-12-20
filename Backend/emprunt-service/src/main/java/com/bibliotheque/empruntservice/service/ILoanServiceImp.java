@@ -8,13 +8,14 @@ import com.bibliotheque.empruntservice.entity.LoanExtension;
 import com.bibliotheque.empruntservice.entity.LoanStatus;
 import com.bibliotheque.empruntservice.feignClient.LivreClient;
 import com.bibliotheque.empruntservice.feignClient.UtilisateurClient;
+import com.bibliotheque.empruntservice.producer.LoanProducer;
 import com.bibliotheque.empruntservice.repository.LoanExtensionRepository;
 import com.bibliotheque.empruntservice.repository.LoanRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.bibliotheque.empruntservice.dto.LoanNotificationDTO;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -26,11 +27,12 @@ public class ILoanServiceImp implements ILoanService {
     private final LoanExtensionRepository loanExtensionRepository;
     private final UtilisateurClient utilisateurClient;
     private final LivreClient livreClient;
+    private final LoanProducer loanProducer;
 
     @Override
     public Loan ajouterEmprunt(Loan loan) {
         // Regle 1 : l'utilisateur doit exister (sinon FeignException.NotFound -> 404)
-        utilisateurClient.findById(loan.getUserId());
+        UserDto user = utilisateurClient.findById(loan.getUserId());
 
         // Regle 2 : le livre doit exister (sinon 404)
         BookDto book = livreClient.findById(loan.getBookId());
@@ -49,7 +51,12 @@ public class ILoanServiceImp implements ILoanService {
         loan.setDueDate(LocalDate.now().plusDays(14));
         loan.setReturnDate(null);
         loan.setStatus(LoanStatus.ACTIVE);
-        return loanRepository.save(loan);
+        Loan saved = loanRepository.save(loan);
+
+        String message = "Votre emprunt du livre \"" + book.title() + "\" est enregistre. Retour avant le " + saved.getDueDate();
+        loanProducer.envoyerNotification(new LoanNotificationDTO(user.id(), user.email(), message));
+
+        return saved;
     }
     @Override
     public List<Loan> afficherAllEmprunts() {

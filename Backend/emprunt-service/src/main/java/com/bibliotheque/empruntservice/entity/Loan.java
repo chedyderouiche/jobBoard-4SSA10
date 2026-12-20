@@ -24,7 +24,7 @@ public class Loan {
     private Long userId;
 
     @NotNull
-    private Long bookId;
+    private String bookId;
 
     private LocalDate loanDate;
     private LocalDate dueDate;
