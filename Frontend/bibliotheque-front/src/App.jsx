@@ -1,54 +1,55 @@
 import { useEffect, useState } from 'react';
 import keycloak from './keycloak';
 import { apiFetch } from './api';
+import LivresPage from './pages/LivresPage';
+import EmpruntsPage from './pages/EmpruntsPage';
 
-function BooksPage() {
-  const [books, setBooks] = useState([]);
+// Chaque membre ajoute sa page ici : { id, label, composant }
+const PAGES = [
+  { id: 'livres', label: 'Livres', composant: LivresPage },
+  { id: 'emprunts', label: 'Mes emprunts', composant: EmpruntsPage },
+];
+
+export default function App() {
+  const [page, setPage] = useState('livres');
+  const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
 
+  // Utilisateur connecte : email du token Keycloak -> utilisateur de la bibliotheque
   useEffect(() => {
-    apiFetch('/api/books')
-      .then(setBooks)
+    const email = keycloak.tokenParsed?.email;
+    apiFetch('/api/users')
+      .then((users) => {
+        const u = users.find((x) => x.email === email);
+        if (u) setUser(u);
+        else setError(`Aucun utilisateur de la bibliotheque avec l'email ${email}`);
+      })
       .catch((e) => setError(e.message));
   }, []);
 
-  if (error) return <p>Erreur : {error}</p>;
+  const Courante = PAGES.find((p) => p.id === page).composant;
 
   return (
-    <div>
-      <h2>Livres</h2>
-      <table border="1" cellPadding="6">
-        <thead>
-          <tr><th>Titre</th><th>Auteur</th><th>Categorie</th><th>Disponible</th></tr>
-        </thead>
-        <tbody>
-          {books.map((b) => (
-            <tr key={b.id}>
-              <td>{b.title}</td>
-              <td>{b.author}</td>
-              <td>{b.category}</td>
-              <td>{b.available ? 'Oui' : 'Non'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <div style={{ padding: 20 }}>
-      <header>
+    <div style={{ padding: 20, fontFamily: 'sans-serif' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1>Bibliotheque</h1>
-        <p>
-          Connecte : <b>{keycloak.tokenParsed?.preferred_username}</b>{' '}
-          <button onClick={() => keycloak.logout({ redirectUri: 'http://localhost:5173' })}>
-            Deconnexion
-          </button>
-        </p>
+        <div>
+          {user ? `${user.firstName} ${user.lastName}` : keycloak.tokenParsed?.preferred_username}{' '}
+          <button onClick={() => keycloak.logout({ redirectUri: 'http://localhost:5173' })}>Deconnexion</button>
+        </div>
       </header>
-      <BooksPage />
+
+      <nav style={{ marginBottom: 20 }}>
+        {PAGES.map((p) => (
+          <button key={p.id} onClick={() => setPage(p.id)}
+                  style={{ marginRight: 8, fontWeight: page === p.id ? 'bold' : 'normal' }}>
+            {p.label}
+          </button>
+        ))}
+      </nav>
+
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {user ? <Courante user={user} /> : !error && <p>Chargement...</p>}
     </div>
   );
 }
