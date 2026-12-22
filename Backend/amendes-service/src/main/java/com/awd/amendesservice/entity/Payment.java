@@ -1,6 +1,7 @@
 package com.awd.amendesservice.entity;
 
 import com.awd.amendesservice.enums.PaymentMethod;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -12,9 +13,9 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Plusieurs paiements peuvent être liés à une seule amende
     @ManyToOne
     @JoinColumn(name = "fine_id", nullable = false)
+    @JsonIgnore
     private Fine fine;
 
     private Double amountPaid;
@@ -27,7 +28,10 @@ public class Payment {
 
     public Payment() {}
 
-    // --- GETTERS ET SETTERS ---
+    public Long getFineId() {
+        return fine != null ? fine.getId() : null;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Fine getFine() { return fine; }

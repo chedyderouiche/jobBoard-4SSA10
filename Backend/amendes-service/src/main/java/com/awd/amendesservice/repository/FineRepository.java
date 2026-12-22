@@ -7,6 +7,5 @@ import java.util.List;
 
 @Repository
 public interface FineRepository extends JpaRepository<Fine, Long> {
-    // Spring génère la requête SQL tout seul pour trouver les amendes d'un utilisateur
     List<Fine> findByUserId(Long userId);
 }

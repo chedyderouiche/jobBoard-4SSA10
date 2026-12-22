@@ -3,39 +3,52 @@ package com.awd.amendesservice.controller;
 import com.awd.amendesservice.entity.Fine;
 import com.awd.amendesservice.entity.Payment;
 import com.awd.amendesservice.service.FineService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/fines")
+@Tag(name = "Gestion des Amendes", description = "API pour gérer les amendes et leurs paiements")
 public class FineController {
 
     @Autowired
     private FineService fineService;
 
-    // GET /api/fines/user/{userId}
-    @GetMapping("/user/{userId}")
-    public List<Fine> getFinesByUser(@PathVariable Long userId) {
-        return fineService.getFinesByUserId(userId);
-    }
-
-    // GET /api/fines/{id}
-    @GetMapping("/{id}")
-    public Fine getFineById(@PathVariable Long id) {
-        return fineService.getFineById(id);
-    }
-
-    // POST /api/fines
+    // 1. POST /api/fines
     @PostMapping
+    @Operation(summary = "Créer une nouvelle amende")
     public Fine createFine(@RequestBody Fine fine) {
         return fineService.createFine(fine);
     }
 
-    // PUT /api/fines/{id}/pay
+    // 2. GET /api/fines
+    @GetMapping
+    @Operation(summary = "Lister toutes les amendes")
+    public List<Fine> getAllFines() {
+        return fineService.getAllFines();
+    }
+
+    // 3. GET /api/fines/user/{userId}
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "Lister les amendes d'un utilisateur")
+    public List<Fine> getFinesByUserId(@PathVariable Long userId) {
+        return fineService.getFinesByUserId(userId);
+    }
+
+    // 4. GET /api/fines/{id}
+    @GetMapping("/{id}")
+    @Operation(summary = "Récupérer une amende par ID")
+    public Fine getFineById(@PathVariable Long id) {
+        return fineService.getFineById(id);
+    }
+
+    // 5. PUT /api/fines/{id}/pay
     @PutMapping("/{id}/pay")
+    @Operation(summary = "Payer une amende")
     public Payment payFine(@PathVariable Long id, @RequestBody Payment payment) {
         return fineService.payFine(id, payment);
     }

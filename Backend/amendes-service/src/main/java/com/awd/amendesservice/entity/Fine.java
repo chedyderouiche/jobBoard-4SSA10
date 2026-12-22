@@ -1,12 +1,14 @@
 package com.awd.amendesservice.entity;
 
 import com.awd.amendesservice.enums.FineStatus;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
 @Table(name = "fines")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Fine {
 
     @Id
@@ -27,15 +29,11 @@ public class Fine {
 
     private LocalDateTime createdAt;
 
-    // Une amende peut avoir plusieurs paiements
     @OneToMany(mappedBy = "fine", cascade = CascadeType.ALL)
     private List<Payment> payments;
 
-    // Constructeur vide (obligatoire pour JPA)
     public Fine() {}
 
-    // --- GETTERS ET SETTERS ---
-    // (Astuce IntelliJ : fais Alt+Insert -> Getter and Setter -> Sélectionne tout -> OK)
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getUserId() { return userId; }
