@@ -15,7 +15,10 @@ export async function apiFetch(path, options = {}) {
   });
 
   if (!response.ok) {
-    throw new Error(`${response.status} : ${await response.text()}`);
+    const text = await response.text();
+    let message = text;
+    try { message = JSON.parse(text).message || text; } catch { /* texte brut */ }
+    throw new Error(`${response.status} : ${message}`);
   }
   return response.status === 204 ? null : response.json();
 }
