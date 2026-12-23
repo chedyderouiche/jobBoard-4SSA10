@@ -46,4 +46,16 @@ public class BookController {
     public void delete(@PathVariable String id) {
         service.delete(id);
     }
+
+    // PUT /api/books/{id}/borrow -> 200, 404, 409
+    @PutMapping("/{id}/borrow")
+    public Book borrow(@PathVariable String id) {
+        return service.changeStock(id, -1);
+    }
+
+    // PUT /api/books/{id}/return -> 200, 404, 409
+    @PutMapping("/{id}/return")
+    public Book giveBack(@PathVariable String id) {
+        return service.changeStock(id, 1);
+    }
 }

@@ -11,7 +11,8 @@ public class Book {
     private String isbn;
     private String title;
     private String author;
-    private String category;
+    private String categoryId;   // reference vers Category.id
+    private String category;     // nom de la categorie (rempli automatiquement par le service)
     private Integer publicationYear;
     private Integer totalCopies;
     private Integer availableCopies;
@@ -34,6 +35,8 @@ public class Book {
     public void setTitle(String title) { this.title = title; }
     public String getAuthor() { return author; }
     public void setAuthor(String author) { this.author = author; }
+    public String getCategoryId() { return categoryId; }
+    public void setCategoryId(String categoryId) { this.categoryId = categoryId; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
     public Integer getPublicationYear() { return publicationYear; }
