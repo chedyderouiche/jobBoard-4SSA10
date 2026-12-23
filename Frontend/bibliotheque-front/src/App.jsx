@@ -3,11 +3,12 @@ import keycloak from './keycloak';
 import { apiFetch } from './api';
 import LivresPage from './pages/LivresPage';
 import EmpruntsPage from './pages/EmpruntsPage';
-
+import NotificationsPage from './pages/NotificationsPage';
 // Chaque membre ajoute sa page ici : { id, label, composant }
 const PAGES = [
   { id: 'livres', label: 'Livres', composant: LivresPage },
   { id: 'emprunts', label: 'Mes emprunts', composant: EmpruntsPage },
+    { id: 'notifications', label: 'Mes notifications', composant: NotificationsPage },
 ];
 
 export default function App() {
