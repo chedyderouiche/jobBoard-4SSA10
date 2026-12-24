@@ -1,11 +1,13 @@
 package com.bibliotheque.userservice.service;
 
+import com.bibliotheque.userservice.config.RabbitMQConfig;
 import com.bibliotheque.userservice.dto.*;
 import com.bibliotheque.userservice.entity.Role;
 import com.bibliotheque.userservice.entity.User;
 import com.bibliotheque.userservice.exception.*;
 import com.bibliotheque.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RabbitTemplate rabbitTemplate;
 
     public UserResponse create(CreateUserRequest req) {
         if (userRepository.existsByEmail(req.email())) {
@@ -30,7 +33,11 @@ public class UserService {
                 .password(passwordEncoder.encode(req.password()))
                 .role(req.role() != null ? req.role() : Role.ETUDIANT)
                 .build();
-        return UserResponse.from(userRepository.save(user));
+        User saved = userRepository.save(user);
+        rabbitTemplate.convertAndSend(RabbitMQConfig.USER_QUEUE,
+                new UserNotificationDTO(saved.getId(), saved.getEmail(),
+                        "Bienvenue " + saved.getFirstName() + " : votre compte a été créé."));
+        return UserResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
