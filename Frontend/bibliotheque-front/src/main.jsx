@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import keycloak from './keycloak';
 import App from './App.jsx';
-
+import './index.css';
 keycloak
   .init({ onLoad: 'login-required', pkceMethod: 'S256' })
   .then(() => {
