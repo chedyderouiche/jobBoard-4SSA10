@@ -19,7 +19,7 @@ public class ReservationController {
 
     private final IReservationService reservationService;
 
-    @Operation(summary = "Creer une reservation")
+    @Operation(summary = "Reserver un livre indisponible (201 / 400 / 404 / 409)")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Reservation ajouterReservation(@Valid @RequestBody Reservation reservation) {
@@ -38,7 +38,7 @@ public class ReservationController {
         return reservationService.afficherReservationById(id);
     }
 
-    @Operation(summary = "Afficher les reservations d'un utilisateur")
+    @Operation(summary = "Afficher les reservations actives d'un utilisateur")
     @GetMapping("/user/{userId}")
     public List<Reservation> afficherReservationsByUser(@PathVariable Long userId) {
         return reservationService.afficherReservationsByUser(userId);

@@ -10,5 +10,7 @@ public interface IReservationService {
     List<Reservation> afficherAllReservations();
     Reservation afficherReservationById(String id);
     List<Reservation> afficherReservationsByUser(Long userId);
+    List<Reservation> afficherReservationsByFile(String waitingListId);
+    Reservation attribuerAuSuivant(String waitingListId);
     void annulerReservation(String id);
 }
