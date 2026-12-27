@@ -9,5 +9,5 @@ public interface ReservationRepository extends CrudRepository<Reservation, Strin
 
     List<Reservation> findByUserId(Long userId);
 
-    List<Reservation> findByBookId(Long bookId);
+    List<Reservation> findByWaitingListId(String waitingListId);
 }

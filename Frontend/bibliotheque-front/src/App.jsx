@@ -3,6 +3,7 @@ import keycloak from './keycloak';
 import { apiFetch } from './api';
 import LivresPage from './pages/LivresPage';
 import EmpruntsPage from './pages/EmpruntsPage';
+import ReservationsPage from './pages/ReservationsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import ProfilPage from './pages/ProfilPage';
 import UtilisateursPage from './pages/UtilisateursPage';
@@ -11,6 +12,7 @@ import UtilisateursPage from './pages/UtilisateursPage';
 const PAGES = [
     { id: 'livres', label: 'Livres', composant: LivresPage },
     { id: 'emprunts', label: 'Mes emprunts', composant: EmpruntsPage },
+    { id: 'reservations', label: 'Mes reservations', composant: ReservationsPage },
     { id: 'notifications', label: 'Mes notifications', composant: NotificationsPage },
     { id: 'profil', label: 'Mon profil', composant: ProfilPage },
     { id: 'utilisateurs', label: 'Utilisateurs', composant: UtilisateursPage, adminSeulement: true },
