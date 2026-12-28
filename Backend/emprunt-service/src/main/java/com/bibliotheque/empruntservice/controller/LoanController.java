@@ -1,12 +1,17 @@
 package com.bibliotheque.empruntservice.controller;
 
+import com.bibliotheque.empruntservice.dto.LoanResponse;
 import com.bibliotheque.empruntservice.entity.Loan;
+import com.bibliotheque.empruntservice.entity.LoanExtension;
 import com.bibliotheque.empruntservice.service.ILoanService;
+import feign.FeignException;
+import feign.codec.DecodeException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,10 +37,10 @@ public class LoanController {
         return loanService.afficherAllEmprunts();
     }
 
-    @Operation(summary = "Afficher un emprunt par id")
+    @Operation(summary = "Afficher un emprunt avec l'utilisateur et le livre")
     @GetMapping("/{id}")
-    public Loan afficherEmpruntById(@PathVariable Long id) {
-        return loanService.afficherEmpruntById(id);
+    public LoanResponse afficherEmpruntById(@PathVariable Long id) {
+        return loanService.afficherEmpruntDetails(id);
     }
 
     @Operation(summary = "Afficher les emprunts d'un utilisateur")
@@ -54,5 +59,28 @@ public class LoanController {
     @PutMapping("/{id}/extend")
     public Loan prolongerEmprunt(@PathVariable Long id) {
         return loanService.prolongerEmprunt(id);
+    }
+
+    @GetMapping("/{id}/extensions")
+    public List<LoanExtension> afficherProlongations(@PathVariable Long id) {
+        return loanService.afficherProlongations(id);
+    }
+
+    // Utilisateur ou livre introuvable -> 404
+    @ExceptionHandler(FeignException.NotFound.class)
+    public ResponseEntity<String> remoteNotFound(FeignException.NotFound e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Utilisateur ou livre introuvable : " + e.getMessage());
+    }
+
+    // JSON du service distant illisible pour le DTO -> 502
+    @ExceptionHandler(DecodeException.class)
+    public ResponseEntity<String> remoteUnreadable(DecodeException e) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("Reponse illisible : " + e.getMessage());
+    }
+
+    // Utilisateurs ou Livres arrete / absent d'Eureka -> 503
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<String> remoteUnavailable(FeignException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Service UTILISATEUR ou LIVRE indisponible : " + e.getMessage());
     }
 }
