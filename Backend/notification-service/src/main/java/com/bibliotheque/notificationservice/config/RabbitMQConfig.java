@@ -27,4 +27,11 @@ public class RabbitMQConfig {
     public Queue fineQueue() {
         return new Queue(FINE_QUEUE, true);
     }
+
+    public static final String RESERVATION_QUEUE = "reservationQueue";
+
+    @Bean
+    public Queue reservationQueue() {
+        return new Queue(RESERVATION_QUEUE, true);
+    }
 }

@@ -1,12 +1,16 @@
 package com.bibliotheque.reservationservice.service;
 
+import com.bibliotheque.reservationservice.config.RabbitMQConfig;
 import com.bibliotheque.reservationservice.dto.BookDto;
+import com.bibliotheque.reservationservice.dto.ReservationNotificationDTO;
 import com.bibliotheque.reservationservice.entity.Reservation;
 import com.bibliotheque.reservationservice.entity.ReservationStatus;
 import com.bibliotheque.reservationservice.entity.WaitingList;
 import com.bibliotheque.reservationservice.feignClient.LivreClient;
 import com.bibliotheque.reservationservice.repository.ReservationRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +27,7 @@ public class IReservationServiceImp implements IReservationService {
     private final ReservationRepository reservationRepository;
     private final IWaitingListService waitingListService;
     private final LivreClient livreClient;
+    private final RabbitTemplate rabbitTemplate;
 
     // synchronized : deux demandes simultanees ne doivent pas obtenir la meme position
     @Override
@@ -93,7 +98,7 @@ public class IReservationServiceImp implements IReservationService {
 
     /**
      * Attribue un exemplaire revenu au premier de la file (WAITING -> NOTIFIED).
-     * A appeler aussi depuis le futur consumer RabbitMQ de BOOK_RETURNED.
+     * L'utilisateur est prevenu par Notifications (RabbitMQ, BOOK_AVAILABLE_FOR_RESERVATION).
      */
     @Override
     public synchronized Reservation attribuerAuSuivant(String waitingListId) {
@@ -118,6 +123,7 @@ public class IReservationServiceImp implements IReservationService {
         premiere.setPosition(null);
         Reservation saved = reservationRepository.save(premiere);
         recalculerPositions(waitingListId);
+        envoyerNotification(saved, file);
         return saved;
     }
 
@@ -127,6 +133,17 @@ public class IReservationServiceImp implements IReservationService {
         reservationRepository.deleteById(id);
         if (reservation.getWaitingListId() != null) {
             recalculerPositions(reservation.getWaitingListId());
+        }
+    }
+
+    /** Si RabbitMQ est arrete, l'attribution reste valable : seule la notification est perdue. */
+    private void envoyerNotification(Reservation reservation, WaitingList file) {
+        try {
+            rabbitTemplate.convertAndSend(RabbitMQConfig.RESERVATION_QUEUE,
+                    new ReservationNotificationDTO(reservation.getUserId(), "bibliotheque@esprit.tn",
+                            "Le livre \"" + file.getBookTitle() + "\" est disponible pour vous"));
+        } catch (AmqpException e) {
+            System.err.println("Notification non envoyee a RabbitMQ : " + e.getMessage());
         }
     }
 

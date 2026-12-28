@@ -147,11 +147,17 @@ services:
 
   reservation-service:
     build: ./Backend/reservation-service
-    depends_on: [eureka-server, redis]
+    depends_on:
+      eureka-server: { condition: service_started }
+      redis: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_PREFERIPADDRESS: "true"
       SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: app
+      SPRING_RABBITMQ_PASSWORD: app
     ports:
       - "8085:8085"
 
