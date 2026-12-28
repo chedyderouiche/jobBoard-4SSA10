@@ -77,11 +77,17 @@ services:
   # ---------- Microservices ----------
   livre-service:
     build: ./Backend/livre-service
-    depends_on: [eureka-server, mongodb]
+    depends_on:
+      eureka-server: { condition: service_started }
+      mongodb: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_PREFERIPADDRESS: "true"
       SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/livres_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: app
+      SPRING_RABBITMQ_PASSWORD: app
     ports:
       - "8081:8081"
 

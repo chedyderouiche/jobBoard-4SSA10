@@ -1,9 +1,12 @@
 package com.awd.livreservice.service;
 
+import com.awd.livreservice.config.RabbitMQConfig;
+import com.awd.livreservice.dto.BookNotificationDTO;
 import com.awd.livreservice.entity.Book;
 import com.awd.livreservice.entity.Category;
 import com.awd.livreservice.repository.BookRepository;
 import com.awd.livreservice.repository.CategoryRepository;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,9 @@ public class BookService {
 
     @Autowired
     private CategoryRepository categoryRepo;
+
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
 
     public List<Book> getAll() {
         return repo.findAll();
@@ -40,7 +46,11 @@ public class BookService {
         resolveCategory(book);
         book.setId(null);
         book.setAvailableCopies(book.getTotalCopies());
-        return repo.save(book);
+        Book saved = repo.save(book);
+        rabbitTemplate.convertAndSend(RabbitMQConfig.BOOK_QUEUE,
+                new BookNotificationDTO(1L, "bibliotheque@esprit.tn",
+                        "Nouveau livre : " + saved.getTitle()));
+        return saved;
     }
 
     // 404 si inexistant, 400 si donnees invalides ou categorie inexistante
