@@ -64,4 +64,9 @@ public class FineController {
     public Fine applyLateFee(@PathVariable Long id, @PathVariable int daysOverdue) {
         return fineService.applyLateFee(id, daysOverdue);
     }
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Supprimer une amende (et ses paiements)")
+    public void deleteFine(@PathVariable Long id) {
+        fineService.deleteFine(id);
+    }
 }

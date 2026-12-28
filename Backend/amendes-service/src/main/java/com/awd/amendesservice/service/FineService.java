@@ -1,8 +1,11 @@
 package com.awd.amendesservice.service;
 
+import com.awd.amendesservice.config.RabbitMQConfig;
+import com.awd.amendesservice.dto.FineNotificationDTO;
 import com.awd.amendesservice.entity.Fine;
 import com.awd.amendesservice.enums.FineStatus;
 import com.awd.amendesservice.repository.FineRepository;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,12 +18,21 @@ public class FineService {
     @Autowired
     private FineRepository fineRepository;
 
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
     public Fine createFine(Fine fine) {
         fine.setCreatedAt(LocalDateTime.now());
         if (fine.getStatus() == null) {
             fine.setStatus(FineStatus.UNPAID);
         }
-        return fineRepository.save(fine);
+        Fine saved = fineRepository.save(fine);
+
+        // asynchrone : Notifications cree la notification FINE_CREATED
+        rabbitTemplate.convertAndSend(RabbitMQConfig.FINE_QUEUE,
+                new FineNotificationDTO(saved.getUserId(), "bibliotheque@esprit.tn",
+                        "Nouvelle amende de " + saved.getAmount() + " DT : " + saved.getReason()));
+        return saved;
     }
 
     public List<Fine> getAllFines() {
@@ -52,5 +64,10 @@ public class FineService {
         }
         fine.calculateLateFee(daysOverdue);
         return fineRepository.save(fine);
+    }
+
+    public void deleteFine(Long id) {
+        Fine fine = getFineById(id);
+        fineRepository.delete(fine);   // cascade ALL : supprime aussi ses paiements
     }
 }

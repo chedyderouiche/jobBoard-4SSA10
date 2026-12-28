@@ -20,4 +20,11 @@ public class RabbitMQConfig {
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();
     }
+
+    public static final String FINE_QUEUE = "fineQueue";
+
+    @Bean
+    public Queue fineQueue() {
+        return new Queue(FINE_QUEUE, true);
+    }
 }
