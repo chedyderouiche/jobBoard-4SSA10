@@ -83,4 +83,10 @@ public class LoanController {
     public ResponseEntity<String> remoteUnavailable(FeignException e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Service UTILISATEUR ou LIVRE indisponible : " + e.getMessage());
     }
+
+    // Livres refuse (plus d'exemplaire) -> 409
+    @ExceptionHandler(FeignException.Conflict.class)
+    public ResponseEntity<String> remoteConflict(FeignException.Conflict e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body("Livre indisponible : plus d'exemplaire en stock");
+    }
 }

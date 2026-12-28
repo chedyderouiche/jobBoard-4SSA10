@@ -47,6 +47,7 @@ public class ILoanServiceImp implements ILoanService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet utilisateur a deja emprunte ce livre");
         }
 
+        livreClient.borrow(loan.getBookId());
         loan.setLoanDate(LocalDate.now());
         loan.setDueDate(LocalDate.now().plusDays(14));
         loan.setReturnDate(null);
@@ -80,6 +81,7 @@ public class ILoanServiceImp implements ILoanService {
         if (loan.getStatus() == LoanStatus.RETURNED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Emprunt deja retourne");
         }
+        livreClient.giveBack(loan.getBookId());
         loan.setReturnDate(LocalDate.now());
         loan.setStatus(LoanStatus.RETURNED);
         return loanRepository.save(loan);
