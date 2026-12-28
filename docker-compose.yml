@@ -114,12 +114,16 @@ services:
     depends_on:
       eureka-server: { condition: service_started }
       postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }          # <- ajouté
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_PREFERIPADDRESS: "true"
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/amendes_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_RABBITMQ_HOST: rabbitmq                    # <- ajouté
+      SPRING_RABBITMQ_USERNAME: app                     # <- ajouté
+      SPRING_RABBITMQ_PASSWORD: app                     # <- ajouté
     ports:
       - "8083:8083"
 
