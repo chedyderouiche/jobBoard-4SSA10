@@ -7,7 +7,7 @@ import ReservationsPage from './pages/ReservationsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import ProfilPage from './pages/ProfilPage';
 import UtilisateursPage from './pages/UtilisateursPage';
-
+import AmendesPage from './pages/AmendesPage';
 // Chaque membre ajoute sa page ici : { id, label, composant }
 const PAGES = [
     { id: 'livres', label: 'Livres', composant: LivresPage },
@@ -16,6 +16,7 @@ const PAGES = [
     { id: 'notifications', label: 'Mes notifications', composant: NotificationsPage },
     { id: 'profil', label: 'Mon profil', composant: ProfilPage },
     { id: 'utilisateurs', label: 'Utilisateurs', composant: UtilisateursPage, adminSeulement: true },
+    { id: 'amendes', label: 'Mes amendes', composant: AmendesPage },
 ];
 
 // Keycloak -> users_db : retrouve le profil par email, le cree a la premiere connexion
