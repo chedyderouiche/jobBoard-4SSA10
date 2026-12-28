@@ -1,13 +1,10 @@
 package com.awd.amendesservice.service;
 
 import com.awd.amendesservice.entity.Fine;
-import com.awd.amendesservice.entity.Payment;
 import com.awd.amendesservice.enums.FineStatus;
 import com.awd.amendesservice.repository.FineRepository;
-import com.awd.amendesservice.repository.PaymentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,9 +14,6 @@ public class FineService {
 
     @Autowired
     private FineRepository fineRepository;
-
-    @Autowired
-    private PaymentRepository paymentRepository;
 
     public Fine createFine(Fine fine) {
         fine.setCreatedAt(LocalDateTime.now());
@@ -42,32 +36,21 @@ public class FineService {
                 .orElseThrow(() -> new RuntimeException("Amende introuvable avec id : " + id));
     }
 
-    @Transactional
-    public Payment payFine(Long fineId, Payment paymentDetails) {
-        Fine fine = getFineById(fineId);
-
+    public Fine cancelFine(Long id) {
+        Fine fine = getFineById(id);
         if (fine.getStatus() == FineStatus.PAID) {
-            throw new RuntimeException("Cette amende est déjà payée !");
+            throw new RuntimeException("Impossible d'annuler une amende déjà payée !");
         }
-
-        paymentDetails.setFine(fine);
-        paymentDetails.setPaymentDate(LocalDateTime.now());
-
-        if (paymentDetails.getAmountPaid() == null) {
-            paymentDetails.setAmountPaid(fine.getAmount());
-        }
-
-        fine.setStatus(FineStatus.PAID);
-        fineRepository.save(fine);
-
-        return paymentRepository.save(paymentDetails);
+        fine.setStatus(FineStatus.CANCELLED);
+        return fineRepository.save(fine);
     }
 
-    public List<Payment> getAllPayments() {
-        return paymentRepository.findAll();
-    }
-
-    public List<Payment> getPaymentsByFineId(Long fineId) {
-        return paymentRepository.findByFine_Id(fineId);
+    public Fine applyLateFee(Long id, int daysOverdue) {
+        Fine fine = getFineById(id);
+        if (fine.getStatus() != FineStatus.UNPAID) {
+            throw new RuntimeException("La pénalité s'applique uniquement aux amendes UNPAID !");
+        }
+        fine.calculateLateFee(daysOverdue);
+        return fineRepository.save(fine);
     }
 }

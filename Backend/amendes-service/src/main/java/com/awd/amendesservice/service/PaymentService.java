@@ -85,7 +85,6 @@ public class PaymentService {
 
         paymentRepository.delete(payment);
 
-        // Si l'amende n'a plus aucun paiement, on la remet en UNPAID
         if (fine != null) {
             List<Payment> remaining = paymentRepository.findByFine_Id(fine.getId());
             if (remaining.isEmpty()) {
