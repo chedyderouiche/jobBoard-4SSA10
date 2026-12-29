@@ -51,6 +51,8 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME: http://localhost:8099
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     ports:
       - "8099:8099"
     volumes:
@@ -66,6 +68,7 @@ services:
     build: ./Backend/gateway
     depends_on: [eureka-server, keycloak]
     environment:
+      KEYCLOAK_URL: http://keycloak:8099
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_PREFERIPADDRESS: "true"
       # le token est emis par localhost:8099 (navigateur), les cles sont lues via le reseau Docker

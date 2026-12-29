@@ -23,6 +23,8 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/eureka/**").permitAll()
+                        // inscription et login : publics (c'est le login qui donne le JWT)
+                        .pathMatchers("/auth/**").permitAll()
                         // page Swagger et documentation des services
                         .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/webjars/**",
                                 "/v3/api-docs/**", "/*/v3/api-docs").permitAll()
