@@ -2,60 +2,84 @@
 
 Plateforme de gestion d'une bibliothèque universitaire en **architecture microservices** : catalogue de livres, emprunts, amendes, utilisateurs, réservations et notifications.
 
-> Validation intermédiaire (semaine 4) : la conception est terminée. Le développement des microservices commence maintenant.
+Tout le projet démarre avec **Docker Compose** ; le front React appelle uniquement l'**API Gateway**, sécurisée par **Keycloak**.
 
-## Équipe et répartition des tâches
+## Équipe
 
-Chaque membre développe d'abord seul son microservice (CRUD, base de données, contrat d'API, diagrammes). Ensuite, toute l'équipe travaille ensemble sur les parties communes.
+| Membre | Microservice | Port | Base de données | 2 entités |
+|--------|--------------|------|-----------------|-----------|
+| Chayma | Livres (`/api/books`, `/api/categories`) | 8081 | MongoDB | Book – Category |
+| Fatma | Emprunts (`/api/loans`) | 8082 | PostgreSQL | Loan – LoanExtension |
+| Chedy | Amendes (`/api/fines`, `/api/payments`) | 8083 | PostgreSQL | Fine – Payment |
+| Rayen | Utilisateurs (`/api/users`) | 8084 | MySQL | User (+ Role) |
+| Itaf | Réservations (`/api/reservations`) | 8085 | Redis | Reservation – WaitingList |
+| Fatma | Notifications (`/api/notifications`) | 8086 | MySQL | Notification |
 
-| Membre | Travail individuel | Base de données |
-|--------|--------------------|-----------------|
-| Chayma | Microservice Livres (`/api/books`) | MongoDB |
-| Fatma | Microservice Emprunts (`/api/loans`) | PostgreSQL |
-| Chedy | Microservice Amendes (`/api/fines`) | PostgreSQL |
-| Rayen | Microservice Utilisateurs (`/api/users`) | MySQL |
-| Itaf | Microservice Réservations (`/api/reservations`) | Redis |
-
-**Travail d'équipe :** conception, Eureka, API Gateway, OpenFeign, RabbitMQ, sécurité JWT, microservice commun Notifications, frontend Angular, tests, dossier technique et présentation.
+**Parties communes (Fatma)** : Eureka, API Gateway, configuration Keycloak, Dockerfiles et `docker-compose.yml`, base du front React.
 
 ## Architecture
 
-- **Frontend** : Angular
-- **API Gateway** : Spring Cloud Gateway (point d'entrée unique, vérification du JWT)
-- **Découverte de services** : Eureka
-- **Communication synchrone** : OpenFeign (REST)
-- **Communication asynchrone** : RabbitMQ, avec les événements `LOAN_CREATED`, `BOOK_RETURNED`, `LOAN_OVERDUE`, `BOOK_ADDED`, `USER_CREATED`, `FINE_CREATED` et `BOOK_AVAILABLE_FOR_RESERVATION`
-- **Sécurité** : Spring Security + JWT (rôles ETUDIANT, BIBLIOTHECAIRE, ADMIN)
-- **Documentation des API** : OpenAPI / Swagger
-- **Backend** : Spring Boot (Java 17), une base de données par service
+| Composant | Rôle | Adresse |
+|-----------|------|---------|
+| Front React (Vite) | Interface, appelle uniquement la gateway | http://localhost:5173 |
+| API Gateway | Point d'entrée unique, vérification du JWT, routage `lb://`, CORS, Swagger agrégé | http://localhost:8080 |
+| Eureka | Découverte de services | http://localhost:8761 |
+| Keycloak | Génère les JWT (realm `BibliothequeRealm`) | http://localhost:8099 |
+| RabbitMQ | Messages asynchrones vers Notifications | http://localhost:15672 |
 
-Le schéma complet se trouve dans `Documentation/Diagrams/`.
+- **Sécurité** : Keycloak est utilisé **uniquement dans la gateway** (OAuth2 Resource Server). Sans token valide → 401.
+- **Communication synchrone (OpenFeign)** : Emprunts → Utilisateurs + Livres (utilisateur existe, livre disponible, stock −1 / +1) ; Réservations → Livres.
+- **Communication asynchrone (RabbitMQ)** : `LOAN_CREATED`, `USER_CREATED`, `BOOK_ADDED`, `FINE_CREATED`, `BOOK_AVAILABLE_FOR_RESERVATION`, consommés par Notifications.
+- **Une base de données par service** : MongoDB, PostgreSQL, MySQL, Redis.
+
+## Inscription et login (gateway + Keycloak)
+
+- `POST /auth/register` : la gateway appelle Utilisateurs qui enregistre l'utilisateur en base, puis la gateway crée le même compte dans Keycloak.
+- `POST /auth/login` (email + mot de passe) : la gateway demande à Utilisateurs de vérifier l'utilisateur en base ; s'il existe, la gateway demande à Keycloak de générer son JWT et le renvoie (`accessToken`, valable 1 heure).
+
+Le JWT obtenu se met dans **Authorize** de Swagger pour appeler les autres API.
+
+## Lancer le projet
+
+Prérequis : Docker (Colima sur Mac) avec le plugin Compose, Node.js.
+
+```bash
+git clone https://github.com/chedyderouiche/jobBoard-4SSA10.git
+cd jobBoard-4SSA10
+docker compose up --build -d      # 14 conteneurs : bases, RabbitMQ, Keycloak, Eureka, gateway, 6 services
+docker compose ps                 # tous "Up"
+
+cd Frontend/bibliotheque-front
+npm install
+npm run dev                       # http://localhost:5173
+```
+
+Keycloak garde sa configuration dans `data/keycloak` (non versionné) : demander l'archive `keycloak-data.zip` à l'équipe et la décompresser à la racine du projet avant le premier démarrage.
+
+Swagger de tous les services : http://localhost:8080/swagger-ui.html (choisir la définition en haut à droite).
+
+Les données sont conservées dans des volumes Docker : `docker compose down` les garde, `docker compose down -v` les supprime.
 
 ## Structure du dépôt
 
 ```
-├── Backend/            microservices Spring Boot (un dossier par service)
-├── Frontend/           application Angular
+├── Backend/
+│   ├── eureka-server/
+│   ├── gateway/
+│   ├── livre-service/
+│   ├── emprunt-service/
+│   ├── amendes-service/
+│   ├── user-service/
+│   ├── reservation-service/
+│   └── notification-service/
+├── Frontend/bibliotheque-front/   application React (Vite)
+├── database/init-postgres.sql     crée emprunts_db et amendes_db
 ├── Documentation/
-│   ├── Presentation/   présentation de la validation
-│   ├── Diagrams/       architecture, cas d'utilisation, classes, séquences
-│   └── Document technique (PDF)
+├── docker-compose.yml
 └── README.md
 ```
 
 ## Organisation Git
 
-- `main` : version stable, sans commit direct
-- `feature/<tâche>` : une branche par tâche (exemple : `feature/loan-service-crud`)
-- Chaque branche est intégrée dans `main` par une **pull request** relue par un autre membre.
-- Suivi des tâches dans **GitHub Projects** (Kanban : À faire / En cours / Terminé).
-
-## Planning
-
-| Phase | Travail | Objectif |
-|-------|---------|----------|
-| Phase 1 (séance 4) ✅ | Équipe | Conception : architecture, microservices, contrats d'API, dépôt Git |
-| Phase 2 | Individuel | CRUD de chaque microservice et de sa base de données |
-| Phase 3 | Équipe | Eureka, API Gateway, OpenFeign |
-| Phase 4 | Équipe | RabbitMQ, service Notifications, sécurité JWT |
-| Phase 5 | Équipe | Frontend Angular, tests, validation finale |
+- `main` : version stable, intégrée par **pull requests**.
+- Une branche par membre pour son microservice (ex. `emprunt`, `feature/microservice-amendes`, `feature/microservice-reservations`).
