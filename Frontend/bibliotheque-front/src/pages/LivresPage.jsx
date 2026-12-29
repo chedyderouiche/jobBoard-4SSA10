@@ -3,8 +3,9 @@ import { apiFetch } from '../api';
 
 const VIDE = { isbn: '', title: '', author: '', categoryId: '', publicationYear: '', totalCopies: 1 };
 
-export default function LivresPage() {
-  const [books, setBooks] = useState([]);
+export default function LivresPage({ user }) {
+  // ajouter / modifier / supprimer : reserve a l'admin et au bibliothecaire
+  const gestionnaire = user?.role === 'ADMIN' || user?.role === 'BIBLIOTHECAIRE';  const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(VIDE);
   const [categorie, setCategorie] = useState('');
@@ -69,6 +70,7 @@ export default function LivresPage() {
     <div>
       <h2>Livres</h2>
       {error && <p style={{ color: 'red' }}>Erreur : {error}</p>}
+      {gestionnaire && (
 
       <form onSubmit={enregistrer}>
         {champ('title', 'Titre')}
@@ -83,37 +85,43 @@ export default function LivresPage() {
         <button type="submit">{form.id ? 'Modifier' : 'Ajouter'}</button>
         {form.id && <button type="button" onClick={() => setForm(VIDE)}>Annuler</button>}
       </form>
-
+      )}
       <p><input placeholder="Rechercher..." value={recherche} onChange={(e) => setRecherche(e.target.value)} /></p>
 
       <table border="1" cellPadding="6">
         <thead>
-          <tr><th>Titre</th><th>Auteur</th><th>Categorie</th><th>Disponible</th><th>Actions</th></tr>
+          <tr><th>Titre</th><th>Auteur</th><th>Categorie</th><th>Disponible</th>{gestionnaire && <th>Actions</th>}</tr>
         </thead>
         <tbody>
           {visibles.map((b) => (
             <tr key={b.id}>
               <td>{b.title}</td><td>{b.author}</td><td>{b.category}</td>
               <td>{b.availableCopies} / {b.totalCopies}</td>
-              <td>
-                <button onClick={() => setForm(b)}>Modifier</button>
-                <button onClick={() => supprimer(`/api/books/${b.id}`)}>Supprimer</button>
-              </td>
+              {gestionnaire && (
+                  <td>
+                    <button onClick={() => setForm(b)}>Modifier</button>
+                    <button onClick={() => supprimer(`/api/books/${b.id}`)}>Supprimer</button>
+                  </td>
+              )}
             </tr>
           ))}
         </tbody>
       </table>
 
-      <h3>Categories</h3>
-      <form onSubmit={ajouterCategorie}>
-        <input placeholder="Nouvelle categorie" value={categorie} required onChange={(e) => setCategorie(e.target.value)} />
-        <button type="submit">Ajouter</button>
-      </form>
-      <ul>
-        {categories.map((c) => (
-          <li key={c.id}>{c.name} <button onClick={() => supprimer(`/api/categories/${c.id}`)}>Supprimer</button></li>
-        ))}
-      </ul>
+      {gestionnaire && (
+          <>
+            <h3>Categories</h3>
+            <form onSubmit={ajouterCategorie}>
+              <input placeholder="Nouvelle categorie" value={categorie} required onChange={(e) => setCategorie(e.target.value)} />
+              <button type="submit">Ajouter</button>
+            </form>
+            <ul>
+              {categories.map((c) => (
+                  <li key={c.id}>{c.name} <button onClick={() => supprimer(`/api/categories/${c.id}`)}>Supprimer</button></li>
+              ))}
+            </ul>
+          </>
+      )}
     </div>
   );
 }

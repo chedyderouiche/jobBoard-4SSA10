@@ -16,7 +16,7 @@ export default function AmendesPage({ user }) {
     const admin = user?.role === 'ADMIN' || user?.role === 'BIBLIOTHECAIRE';
     const [tab, setTab] = useState('fines'); // 'fines' | 'payments'
     const [amendes, setAmendes] = useState([]);
-    const [allAmendes, setAllAmendes] = useState(false);
+    const [allAmendes, setAllAmendes] = useState(admin);   // l'admin voit toutes les amendes par defaut
     const [statusFilter, setStatusFilter] = useState('ALL');
     const [payments, setPayments] = useState([]);
     const [methodFilter, setMethodFilter] = useState('');

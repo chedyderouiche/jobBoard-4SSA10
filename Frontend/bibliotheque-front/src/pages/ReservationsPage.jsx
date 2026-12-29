@@ -88,15 +88,17 @@ export default function ReservationsPage({ user }) {
     <div>
       <h2>Mes reservations</h2>
 
-      <form onSubmit={reserver} style={{ marginBottom: 16 }}>
-        <select value={bookId} required onChange={(e) => setBookId(e.target.value)}>
-          <option value="">-- Choisir un livre indisponible --</option>
-          {reservables.map((b) => (
-            <option key={b.id} value={b.id}>{b.title} ({b.author})</option>
-          ))}
-        </select>{' '}
-        <button type="submit">Reserver</button>
-      </form>
+      {!gestionnaire && (
+          <form onSubmit={reserver} style={{ marginBottom: 16 }}>
+            <select value={bookId} required onChange={(e) => setBookId(e.target.value)}>
+              <option value="">-- Choisir un livre indisponible --</option>
+              {reservables.map((b) => (
+                  <option key={b.id} value={b.id}>{b.title} ({b.author})</option>
+              ))}
+            </select>{' '}
+            <button type="submit">Reserver</button>
+          </form>
+      )}
 
       {message && <p><b>{message}</b></p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}

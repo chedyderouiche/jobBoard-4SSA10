@@ -66,6 +66,13 @@ public class LoanController {
         return loanService.afficherProlongations(id);
     }
 
+    @Operation(summary = "Supprimer un emprunt retourne (et ses prolongations)")
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimerEmprunt(@PathVariable Long id) {
+        loanService.supprimerEmprunt(id);
+    }
+
     // Utilisateur ou livre introuvable -> 404
     @ExceptionHandler(FeignException.NotFound.class)
     public ResponseEntity<String> remoteNotFound(FeignException.NotFound e) {
