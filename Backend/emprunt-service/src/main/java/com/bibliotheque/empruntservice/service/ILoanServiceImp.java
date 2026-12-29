@@ -123,4 +123,18 @@ public class ILoanServiceImp implements ILoanService {
         return new LoanResponse(loan.getId(), loan.getLoanDate(), loan.getDueDate(),
                 loan.getReturnDate(), loan.getStatus(), user, book);
     }
+
+    @Override
+    public void supprimerEmprunt(Long id) {
+        Loan loan = afficherEmpruntById(id);   // 404 si l'emprunt n'existe pas
+        // un livre encore chez l'etudiant : il faut d'abord le retourner (sinon le stock serait faux)
+        if (loan.getStatus() == LoanStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Emprunt actif : retournez le livre avant de le supprimer");
+        }
+        // supprimer d'abord les prolongations (cle etrangere loan_id), puis l'emprunt
+        loanExtensionRepository.deleteAll(loanExtensionRepository.findByLoanId(id));
+        loanRepository.delete(loan);
+    }
+
 }

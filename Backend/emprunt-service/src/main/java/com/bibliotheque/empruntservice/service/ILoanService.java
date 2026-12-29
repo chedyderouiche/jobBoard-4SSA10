@@ -16,4 +16,5 @@ public interface ILoanService {
     Loan prolongerEmprunt(Long id);
     List<LoanExtension> afficherProlongations(Long loanId);
     LoanResponse afficherEmpruntDetails(Long id);
+    void supprimerEmprunt(Long id);
 }
